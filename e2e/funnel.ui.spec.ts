@@ -1,6 +1,6 @@
 import { expect as baseExpect, test, type Browser, type Page } from '@playwright/test';
 import enAuth from '../apps/campaign/messages/en/auth.json';
-import { activeLocales, BASE_URL, cleanup, createAuthUser, emailCodeFor, eventually, eventsOf, FUNNEL_URL, hebrewIsOn, leadBody, leadByEmail, makeStaff, newEmail, NO_HEBREW, rest, signAppToken } from './support/funnel';
+import { activeLocales, BASE_URL, cleanup, createAuthUser, emailCodeFor, eventually, eventsOf, FUNNEL_URL, hebrewIsOn, leadBody, leadByEmail, makeStaff, newEmail, NO_HEBREW, rest, signAppToken, signInWithCode } from './support/funnel';
 import { applyPath, enterPortal, isolatedFunnelUrl, newVisitor, onFunnel, onPortal, originOf, prefixOf, type UiLocale } from './support/funnel-ui';
 
 /**
@@ -526,11 +526,8 @@ test('sign-in with an emailed code, to next; staff and "next" are validated', as
   const { context, page, problems } = await visitor(browser);
   // an unsafe next is ignored: after signing in we land on the portal, never on another site
   await page.goto(onPortal('/sign-in?next=' + encodeURIComponent('https://evil.example/steal')));
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
-  await expect(page.getByLabel('Sign-in code')).toBeVisible();
-  await page.getByLabel('Sign-in code').fill(await emailCodeFor(email));
-  await page.getByRole('button', { name: 'Go to my application' }).click();
+  await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+  await signInWithCode(page, email);
   await expect(page).toHaveURL(urlOf(BASE_URL, '/portal'));
   expect(new URL(page.url()).origin).toBe(originOf(BASE_URL));
 

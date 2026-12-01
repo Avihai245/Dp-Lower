@@ -270,7 +270,11 @@ export async function signInWithCode(
       await expect(codeBox).toBeVisible({ timeout: 6_000 });
       break;
     } catch (error) {
-      if (attempt >= 4) throw error;
+      if (attempt >= 4) {
+        // say what the form showed instead of the code box (a refusal of the auth server, a network error...)
+        const shown = await page.locator('form p, [role=alert], [role=status]').allInnerTexts().catch(() => []);
+        throw new Error(`no code box after ${attempt} requests for ${email}; the page says: ${JSON.stringify(shown)}`, { cause: error });
+      }
       await page.waitForTimeout(2_500);
     }
   }
