@@ -173,6 +173,20 @@ html[dir='rtl'] .adm-side-link[aria-current='page']::before { border-radius: 3px
 .adm-side-link[aria-current='page'] svg { color: #e4c995; opacity: 1; }
 .adm-side-link:focus-visible { outline: 2px solid #e4c995; outline-offset: 1px; }
 .adm-side-link-sm { font-size: 13.5px; padding: 8px 12px; }
+/* a navigation started from a section link that is still on its way */
+.adm-side-pending {
+  flex: none;
+  margin-inline-start: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(228, 201, 149, 0.3);
+  border-top-color: #e4c995;
+  animation: adm-spin 700ms linear infinite;
+}
+.adm-side-badge + .adm-side-pending { margin-inline-start: 8px; }
+@keyframes adm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .adm-side-pending { animation-duration: 2s; } }
 .adm-side-badge {
   margin-inline-start: auto;
   display: inline-grid;
