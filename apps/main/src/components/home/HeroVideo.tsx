@@ -2,6 +2,7 @@
 
 import { s } from '@dpl/ui';
 import { useEffect, useState } from 'react';
+import { useYoutubeBackground, withJsApi } from '@/lib/youtube-background';
 
 /** The firm's film, muted and looping behind the hero text. Parameters exactly as in the prototype. */
 const VIDEO_SRC =
@@ -18,6 +19,7 @@ const START_DELAY_MS = 1200;
  */
 export function HeroVideo({ title }: { title: string }) {
   const [on, setOn] = useState(false);
+  const { mounted, playing, frameRef, onFrameLoad } = useYoutubeBackground(0);
 
   useEffect(() => {
     const reduced = window.matchMedia(REDUCED_MOTION);
@@ -47,18 +49,21 @@ export function HeroVideo({ title }: { title: string }) {
     };
   }, []);
 
-  if (!on) return null;
+  if (!on || !mounted) return null;
   return (
     <div
       aria-hidden="true"
       data-hero-video
       inert
       style={s(
-        'position: absolute; top: 50%; left: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%); pointer-events: none; /* noflip */',
+        'position: absolute; top: 50%; left: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%); pointer-events: none; transition: opacity 700ms ease; /* noflip */',
       )}
+      data-playing={playing || undefined}
     >
       <iframe
-        src={VIDEO_SRC}
+        ref={frameRef}
+        onLoad={onFrameLoad}
+        src={withJsApi(VIDEO_SRC)}
         title={title}
         tabIndex={-1}
         loading="eager"

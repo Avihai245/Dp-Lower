@@ -62,11 +62,12 @@ export async function Hero() {
               {t('hero.title')}
             </h1>
             <p
+              data-hero-lede
               style={s('font-size: 19px; line-height: 1.65; color: #c5cbd2; margin: 0 0 36px; max-width: 58ch; animation: fadeUp 520ms 90ms cubic-bezier(0.2,0,0,1) both')}
             >
               {t('hero.lede')}
             </p>
-            <div style={s('display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp 520ms 160ms cubic-bezier(0.2,0,0,1) both')}>
+            <div data-hero-ctas style={s('display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp 520ms 160ms cubic-bezier(0.2,0,0,1) both')}>
               <Link
                 href="/contact"
                 {...x(

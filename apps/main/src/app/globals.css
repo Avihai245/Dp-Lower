@@ -73,6 +73,10 @@ html[data-a11y-motion="1"] #dpl-page *, html[data-a11y-motion="1"] #dpl-page *::
   [data-h1] { font-size: 46px !important; }
 }
 
+/* a hero video stays invisible (the poster shows) until YouTube reports that it is playing: no black box while it loads */
+[data-hero-video] { opacity: 0; }
+[data-hero-video][data-playing] { opacity: 1; }
+
 /* the hero video's 16:9 frame, sized by the hero's height on narrow (portrait) screens so it always covers without bars */
 @media (max-width: 960px) {
   [data-hero-video] { width: auto !important; height: 100% !important; aspect-ratio: 16 / 9; min-width: 100%; }
@@ -110,6 +114,14 @@ html[data-a11y-motion="1"] #dpl-page *, html[data-a11y-motion="1"] #dpl-page *::
   #dpl-page { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
   /* the hero's fact column repeats what the strip right under it says: on a phone it only makes the hero longer */
   [data-hero-facts] { display: none !important; }
+  /* the home hero's two buttons side by side, not one over the other */
+  [data-hero-pad] { padding-top: 48px !important; padding-bottom: 56px !important; }
+  [data-hero-lede] { font-size: 16.5px !important; line-height: 1.55 !important; margin-bottom: 26px !important; }
+  [data-hero-ctas] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px !important; }
+  [data-hero-ctas] > a {
+    display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important;
+    min-height: 56px; padding: 8px 12px !important; font-size: 13.5px !important; letter-spacing: 0.02em !important; line-height: 1.25 !important;
+  }
   /* five figures in two columns: the last one takes the whole row instead of leaving a hole */
   [data-strip] > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   /* the countries as a compact two-column grid of flag, name and note */
