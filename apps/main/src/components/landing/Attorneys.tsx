@@ -54,6 +54,11 @@ export async function Attorneys() {
           data-resp="3"
           data-two-up
           data-stagger
+          data-att-carousel
+          // on a phone this row scrolls sideways: it must be reachable with the keyboard too
+          tabIndex={0}
+          role="group"
+          aria-label={t('title')}
           style={s('display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px')}
         >
           {people.map((p, i) => {

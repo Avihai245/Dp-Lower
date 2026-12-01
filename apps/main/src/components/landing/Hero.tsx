@@ -17,6 +17,10 @@ export async function Hero() {
 
   // the poster is the largest paint of the page (the prototype preconnects to the same host)
   preconnect('https://i.ytimg.com');
+  // the player itself, so the background video starts without waiting for new connections
+  preconnect('https://www.youtube-nocookie.com');
+  preconnect('https://www.youtube.com');
+  preconnect('https://www.google.com');
   preload(POSTER, { as: 'image' });
 
   return (

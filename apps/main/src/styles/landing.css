@@ -158,15 +158,54 @@ a.btn {
   [data-lp-hero] [data-hero-advisor] { min-width: 0; }
   [data-lp-hero] [data-hero-advisor-hint] { display: none !important; }
 
+  /* the attorneys as a sideways carousel (swipe), the next card peeking in, instead of three tall cards one under another */
+  [data-att-carousel] {
+    display: flex !important; gap: 14px !important; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: -18px; padding-inline: 18px; scroll-padding-inline: 18px;
+    scrollbar-width: none;
+  }
+  [data-att-carousel]::-webkit-scrollbar { display: none; }
+
+  /*
+   * Vertical rhythm of the landing page on a phone. The sections were spaced for a wide screen (88-104px above and
+   * below, 72-84px between a heading and its text); on a phone that is mostly empty scrolling. The sections are matched
+   * by their own spacing values, so a section keeps 'no padding' where it had none.
+   */
+  .dpl-landing :is([style*="padding:88px clamp"], [style*="padding:104px clamp"], [style*="padding:76px clamp"],
+    [style*="padding:66px clamp"], [style*="padding:64px clamp"], [style*="padding:62px clamp"]) { padding-top: 44px !important; }
+  .dpl-landing :is([style*="padding:88px clamp(20px, 4.6vw, 160px);"], [style$="padding:88px clamp(20px, 4.6vw, 160px)"],
+    [style*="padding:104px clamp(20px, 4.6vw, 160px);"], [style$="padding:104px clamp(20px, 4.6vw, 160px)"],
+    [style*="padding:66px clamp(20px, 4.6vw, 160px);"], [style$="padding:66px clamp(20px, 4.6vw, 160px)"],
+    [style*="padding:62px clamp(20px, 4.6vw, 160px);"], [style$="padding:62px clamp(20px, 4.6vw, 160px)"]) { padding-bottom: 44px !important; }
+  .dpl-landing [style*="padding:88px clamp(20px, 4.6vw, 160px) 72px"] { padding-bottom: 40px !important; }
+  .dpl-landing [style*="padding:64px clamp(20px, 4.6vw, 160px) 0"] { padding-top: 32px !important; }
+  .dpl-landing [style*="padding:64px clamp(20px, 4.6vw, 160px) 52px"] { padding-bottom: 32px !important; }
+  .dpl-landing [style*="padding:30px clamp(20px, 4.6vw, 160px) 96px"] { padding-bottom: 44px !important; }
+  .dpl-landing [style*="padding:64px 0 24px"] { padding-top: 32px !important; }
+  /* between a section's heading and its text, and between the items of a list */
+  .dpl-landing [data-resp="2"] { row-gap: 22px !important; }
+  .dpl-landing :is([data-resp="3"], [data-resp="5"]) { row-gap: 22px !important; }
+  .dpl-landing [data-resp="2"][style*="margin-bottom"] { margin-bottom: 28px !important; }
+  .dpl-landing [data-big] { margin-bottom: 24px !important; }
+  .dpl-landing :is([style*="margin-top:84px"], [style*="margin-top:56px"], [style*="margin-top:44px"]) { margin-top: 28px !important; }
+  .dpl-landing :is([style*="margin-bottom:54px"], [style*="margin-bottom:44px"], [style*="margin:0 0 44px"]) { margin-bottom: 28px !important; }
+  .dpl-landing [style*="margin:56px 0 0"] { margin-top: 28px !important; }
+  /* the three statements under the hero: a compact band */
+  .dpl-landing [data-stat-strip] { padding-top: 30px !important; padding-bottom: 30px !important; row-gap: 18px !important; }
+  .dpl-landing [data-stat-strip] > div > div:first-child { font-size: 22px !important; margin-bottom: 2px !important; }
+  .dpl-landing [data-stat-strip] > div > div:last-child { font-size: 15px !important; line-height: 1.45 !important; }
+  [data-att-carousel] > * { flex: 0 0 80%; scroll-snap-align: start; padding: 16px 16px 20px !important; }
+  [data-att-carousel] > * > div:first-child { max-height: 340px !important; margin-bottom: 16px !important; }
+
   /* ---- the landing page on a phone ---- */
   [data-nav-cta] { padding: 12px 16px !important; font-size: 12.5px !important; letter-spacing: 0.04em !important; }
   [data-two-up] { grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important; }
   [data-rv-img] { width: 82vw !important; height: auto !important; aspect-ratio: 452 / 300; }
   [data-num-row] { grid-template-columns: 64px minmax(0, 1fr) !important; gap: 16px !important; }
   /* the sticky "Check your eligibility" bar along the bottom */
-  [data-mobile-cta] { display: block !important; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
-  /* the chat launcher as a small round button above that bar, not a card over the text */
-  [data-lm-launcher] { inset-inline-end: 16px !important; inset-inline-start: auto !important; bottom: calc(92px + env(safe-area-inset-bottom)) !important; padding: 6px !important; border-radius: 50% !important; gap: 0 !important; }
+  [data-mobile-cta] { display: block !important; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; padding-inline-end: 80px !important; }
+  /* the chat launcher as a small round button at the end of that bar, not a card over the text */
+  [data-lm-launcher] { inset-inline-end: 16px !important; inset-inline-start: auto !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; padding: 4px !important; border-radius: 50% !important; gap: 0 !important; z-index: 52 !important; }
   [data-lm-launcher] > span:last-child { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
   [data-chat-panel] { inset-inline: 0 !important; bottom: 0 !important; width: auto !important; max-width: none !important; max-height: 92vh !important; }
 }

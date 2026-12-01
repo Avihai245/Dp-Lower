@@ -17,6 +17,10 @@ interface Fact {
 /** Opening block: eyebrow, headline, lede, two calls to action, rating and the four facts about the firm. */
 export async function Hero() {
   preconnect(POSTER_ORIGIN);
+  // the player itself, so the background video starts without waiting for new connections
+  preconnect('https://www.youtube-nocookie.com');
+  preconnect('https://www.youtube.com');
+  preconnect('https://www.google.com');
   const t = await getTranslations('home');
   const facts = t.raw('hero.facts') as Fact[];
 
