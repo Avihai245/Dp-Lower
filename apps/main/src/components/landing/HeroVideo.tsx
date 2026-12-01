@@ -10,8 +10,7 @@ const EMBED_URL =
 
 /**
  * The muted looping YouTube background of the hero, on every screen size (muted and inline, so phones play it too),
- * mounted once the page has loaded and the browser is idle, so it never competes with the first paint, and shown only once
- * it is actually playing (until then, and on phones that do not autoplay, the poster stays). Not at all for visitors who
+ * mounted right after hydration so it starts at once, and shown only once it is actually playing (until then, and on phones that do not autoplay, the poster stays). Not at all for visitors who
  * ask for reduced motion. The 16:9 frame is scaled to cover the hero and is kept out of the tab order.
  */
 export function HeroVideo({ title }: { title: string }) {

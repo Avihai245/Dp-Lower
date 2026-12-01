@@ -54,6 +54,7 @@ export async function Attorneys() {
           data-resp="3"
           data-two-up
           data-stagger
+          data-att-carousel
           style={s('display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px')}
         >
           {people.map((p, i) => {

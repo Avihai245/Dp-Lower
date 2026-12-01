@@ -10,10 +10,10 @@ const VIDEO_SRC =
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** It starts this long after first paint so it never competes with the content for bandwidth. */
-const START_DELAY_MS = 1200;
+const START_DELAY_MS = 0;
 
 /**
- * Background video of the hero, on every screen size (muted and inline, so phones play it too). Mounted 1.2s after first
+ * Background video of the hero, on every screen size (muted and inline, so phones play it too). Mounted right after first
  * paint, and not at all for visitors who asked for less motion (their system setting, or "Stop animation" in the accessibility tools). The iframe is
  * purely decorative: inert, hidden from assistive technology and out of the tab order.
  */
