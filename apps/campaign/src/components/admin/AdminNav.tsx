@@ -1,8 +1,10 @@
 'use client';
 
+import { useLinkStatus } from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { signOutAction } from '@/app/[locale]/(admin)/admin/actions';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { IconCalendar, IconInbox, IconLock, IconLogout, IconSearch, IconShield, IconUsers } from '../ui/icons';
 import { useAdmin } from './AdminProvider';
 import { FILTER_KEYS } from './model';
@@ -38,7 +40,7 @@ export function AdminNav() {
 
       <nav aria-label={t('nav.sections')} data-admin-sections className="adm-side-nav">
         {sections.map(({ href, label, on, Icon, badge }) => (
-          <Link key={href} href={href} aria-current={on ? 'page' : undefined} className="adm-side-link">
+          <SectionLink key={href} href={href} on={on}>
             <Icon size={18} />
             <span>{label}</span>
             {badge ? (
@@ -46,7 +48,8 @@ export function AdminNav() {
                 {badge}
               </span>
             ) : null}
-          </Link>
+            <PendingMark />
+          </SectionLink>
         ))}
       </nav>
 
@@ -91,6 +94,38 @@ export function AdminNav() {
       </div>
     </header>
   );
+}
+
+/**
+ * A section link that feels instant. The admin pages are rendered per request (there is deliberately no loading.tsx, see
+ * the admin layout), so a plain link shows nothing until the server answers. Two things close that gap: the page is
+ * fetched in full as soon as the pointer or focus reaches the link (by the click it is usually already here), and
+ * while a navigation is still on its way the link shows a small spinner, so the click is visibly taken.
+ */
+function SectionLink({ href, on, children }: { href: string; on: boolean; children: ReactNode }) {
+  const router = useRouter();
+  // PrefetchKind.FULL: the page's data too, not only its layout (the enum lives in Next's internals, its value is stable)
+  const warm = () => {
+    if (!on) router.prefetch(href, { kind: 'full' as never });
+  };
+  return (
+    <Link
+      href={href}
+      aria-current={on ? 'page' : undefined}
+      className="adm-side-link"
+      onMouseEnter={warm}
+      onFocus={warm}
+      onTouchStart={warm}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/** Inside a section link: a spinner while the navigation that link started is still loading. */
+function PendingMark() {
+  const { pending } = useLinkStatus();
+  return pending ? <span aria-hidden="true" data-link-pending className="adm-side-pending" /> : null;
 }
 
 /** Above the lead list and the lead pages: the filter pills with their counts and the search box. */

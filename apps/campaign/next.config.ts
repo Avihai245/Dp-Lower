@@ -58,6 +58,11 @@ function contentSecurityPolicy(): string {
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // a page fetched ahead of the click (the CRM's section links do this on hover) is reused for 30 seconds at most,
+    // not the default 5 minutes: the CRM must not show a list that old
+    staleTimes: { static: 30 },
+  },
   // crawlers that do not run JavaScript (search and AI answer engines, link previews) get blocking <head> metadata
   htmlLimitedBots: /Googlebot|Google-InspectionTool|Bingbot|DuckDuckBot|Applebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp/i,
   transpilePackages: ['@dpl/core', '@dpl/ui', '@dpl/i18n', '@dpl/db', '@dpl/emails'],
