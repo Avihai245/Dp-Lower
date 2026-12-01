@@ -20,9 +20,9 @@
   "mail": {
     "setPassword": "Set a password",
     "signedInFrom": "You are signed in as <e>{email}</e>, from the details you gave us. Nothing here is visible outside the firm.",
-    "passwordSet": "Signed in as <e>{email}</e>. You can sign back in from any device with your password or your Google account.",
+    "passwordSet": "Signed in as <e>{email}</e>. Sign back in from any device with a code we email to this address.",
     "submitted": "Status updates for this case are emailed to <e>{email}</e>, and this page always shows the current stage. Sign in any time from Track my application.",
-    "submittedPasswordSet": "Status updates for this case are emailed to <e>{email}</e>. Sign in any time with your email and password, or with Google."
+    "submittedPasswordSet": "Status updates for this case are emailed to <e>{email}</e>. Sign in any time with a code sent to this address."
   },
   "timeline": {
     "title": "Where your application stands",
@@ -256,9 +256,18 @@
         "title": "About you",
         "intro": "Your details as they appear on your current passport or birth certificate.",
         "fields": {
-          "fullName": { "label": "Full legal name", "placeholder": "As on your passport" },
-          "dob": { "label": "Date of birth", "placeholder": "DD / MM / YYYY" },
-          "birthPlace": { "label": "Place of birth", "placeholder": "City, country" },
+          "fullName": {
+            "label": "Full legal name",
+            "placeholder": "As on your passport"
+          },
+          "dob": {
+            "label": "Date of birth",
+            "placeholder": "DD / MM / YYYY"
+          },
+          "birthPlace": {
+            "label": "Place of birth",
+            "placeholder": "City, country"
+          },
           "citizenship": {
             "label": "Current citizenship",
             "placeholder": "e.g. United States",
@@ -275,10 +284,22 @@
             "placeholder": "Including maiden name",
             "hint": "Names often changed after emigration"
           },
-          "anRel": { "label": "Relationship to you", "placeholder": "e.g. maternal grandmother" },
-          "anDob": { "label": "Their date of birth", "placeholder": "DD / MM / YYYY" },
-          "anBirthPlace": { "label": "Their place of birth", "placeholder": "City, country" },
-          "anLeft": { "label": "When they left", "placeholder": "Year or approximate year" }
+          "anRel": {
+            "label": "Relationship to you",
+            "placeholder": "e.g. maternal grandmother"
+          },
+          "anDob": {
+            "label": "Their date of birth",
+            "placeholder": "DD / MM / YYYY"
+          },
+          "anBirthPlace": {
+            "label": "Their place of birth",
+            "placeholder": "City, country"
+          },
+          "anLeft": {
+            "label": "When they left",
+            "placeholder": "Year or approximate year"
+          }
         }
       },
       "line": {
@@ -290,7 +311,10 @@
             "placeholder": "Full name",
             "hint": "Leave blank if they are your parent"
           },
-          "line2": { "label": "Second generation, if any", "placeholder": "Full name" },
+          "line2": {
+            "label": "Second generation, if any",
+            "placeholder": "Full name"
+          },
           "nameChanges": {
             "label": "Any name changes in the line",
             "placeholder": "Anglicised surnames, adoptions, remarriages",
@@ -302,8 +326,14 @@
         "title": "How to reach you",
         "intro": "Where we send your case updates and requests for records.",
         "fields": {
-          "email": { "label": "Email", "placeholder": "you@example.com" },
-          "phone": { "label": "Phone", "placeholder": "Including country code" },
+          "email": {
+            "label": "Email",
+            "placeholder": "you@example.com"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "Including country code"
+          },
           "address": {
             "label": "Postal address",
             "placeholder": "Street, city, state, ZIP",

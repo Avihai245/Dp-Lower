@@ -1,12 +1,11 @@
 'use client';
-import { phoneSchema, type Locale } from '@dpl/core';
-import { useLocale, useTranslations } from 'next-intl';
+import { phoneSchema } from '@dpl/core';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
-import { IconCheck, IconClose, IconLock, IconUser } from '../ui/icons';
-import { formatClock } from './model/format';
+import { IconCheck, IconClose, IconUser } from '../ui/icons';
 import { fullNameSchema } from './model/schemas';
-import { richTags, useFocusTrap } from './shared';
+import { useFocusTrap } from './shared';
 
 export interface DetailsValues {
   fullName: string;
@@ -15,8 +14,8 @@ export interface DetailsValues {
 
 /**
  * "My details": the applicant corrects their name and phone (the prototype's rules: a first and a last name, seven
- * digits). The email is shown but not editable here: changing it needs verification, which the firm does. The password
- * section sends the same reset link as "Forgot it?" on the sign-in page.
+ * digits). The email is shown but not editable here: changing it needs verification, which the firm does. There is no
+ * password section: sign-in is by a code emailed to that address.
  */
 export function MyDetailsModal({
   lead,
@@ -28,16 +27,12 @@ export function MyDetailsModal({
   onSaved: (values: DetailsValues) => void;
 }) {
   const t = useTranslations('portal.details');
-  const locale = useLocale() as Locale;
   const [name, setName] = useState(lead.fullName);
   const [phone, setPhone] = useState(lead.phone ?? '');
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [resetting, setResetting] = useState(false);
-  const [resetAt, setResetAt] = useState<string | null>(null);
-  const [resetFailed, setResetFailed] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
   useFocusTrap(cardRef, true);
@@ -79,17 +74,6 @@ export function MyDetailsModal({
     onSaved({ fullName: res.data.lead.fullName, phone: res.data.lead.phone });
   };
 
-  const sendReset = async () => {
-    setResetting(true);
-    setResetFailed(false);
-    const res = await api('/api/auth/forgot', { method: 'POST', body: { email: lead.email, locale } });
-    setResetting(false);
-    if (!res.ok) {
-      setResetFailed(true);
-      return;
-    }
-    setResetAt(formatClock(new Date(), locale));
-  };
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('title')} className="ui-modal">
@@ -174,27 +158,6 @@ export function MyDetailsModal({
               </div>
             )}
             {saveFailed && <p className="ui-error">{t('saveError')}</p>}
-          </div>
-
-          <div className="ui-modal-section">
-            <div className="ui-row" style={{ marginBottom: 4 }}>
-              <IconLock size={17} style={{ color: 'var(--ui-gold)' }} />
-              <span style={{ fontSize: 15, fontWeight: 700 }}>{t('passwordTitle')}</span>
-            </div>
-            <p className="ui-small" style={{ fontSize: 14, margin: '0 0 14px' }}>
-              {t('passwordHelp')}
-            </p>
-            {resetAt === null ? (
-              <button type="button" onClick={sendReset} disabled={resetting} className="ui-btn ui-btn-block">
-                {t('reset')}
-              </button>
-            ) : (
-              <div role="status" className="ui-note ui-note-ok">
-                <IconCheck size={16} strokeWidth={2.2} style={{ color: 'var(--ui-ok)' }} />
-                <span>{t.rich('resetSent', { email: lead.email, time: resetAt, ...richTags })}</span>
-              </div>
-            )}
-            {resetFailed && <p className="ui-error">{t('resetError')}</p>}
           </div>
         </div>
       </div>
