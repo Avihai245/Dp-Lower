@@ -15,6 +15,7 @@ export async function StatStrip() {
       <div
         data-pad
         data-resp="3"
+        data-stat-strip
         style={s(
           'max-width: 100%; margin: 0 auto; padding: 66px clamp(20px, 4.6vw, 160px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px',
         )}
