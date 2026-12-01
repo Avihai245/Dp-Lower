@@ -237,6 +237,18 @@ export async function createAuthUserWith(email: string, password: string, appMet
   return body.id;
 }
 
+/**
+ * The one-time sign-in code for an existing account, as the email the sign-in page asks for would carry it. The admin
+ * API makes a fresh one (the newest code is the one that counts), so a test never has to read a mailbox.
+ */
+export async function emailCodeFor(email: string): Promise<string> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ type: 'magiclink', email }) });
+  const body = (await res.json()) as { email_otp?: string; properties?: { email_otp?: string } };
+  const code = body.properties?.email_otp ?? body.email_otp;
+  if (!res.ok || !code) throw new Error(`generate_link failed: ${res.status}`);
+  return code;
+}
+
 /** Makes an auth user a member of the firm's staff (the CRM role table). Deleted together with the user. */
 export async function makeStaff(userId: string, email: string): Promise<void> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/staff`, {

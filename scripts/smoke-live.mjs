@@ -141,7 +141,8 @@ await check('portal', 'sign-in page answers 200, is noindex, and has the form', 
   const r = await follow(`${PORTAL}/sign-in`);
   expect(r.status === 200, `status ${r.status}`);
   expect(/noindex/i.test(meta(r.text, 'robots')), 'sign-in is indexable');
-  expect(/id="si-email"/.test(r.text) && /id="si-password"/.test(r.text), 'email/password fields missing');
+  expect(/id="si-email"/.test(r.text), 'email field missing');
+  expect(!/id="si-password"/.test(r.text), 'the password field is back: sign-in is by emailed code only');
 });
 for (const path of ['/portal', '/admin', '/admin/team', '/verify', '/two-step']) {
   await check('portal', `${path} without a session goes to sign-in`, async () => {

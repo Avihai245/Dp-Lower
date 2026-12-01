@@ -20,9 +20,9 @@
   "mail": {
     "setPassword": "הגדרת סיסמה",
     "signedInFrom": "אתם מחוברים בתור <e>{email}</e>, לפי הפרטים שמסרתם לנו. שום דבר כאן אינו גלוי מחוץ למשרד.",
-    "passwordSet": "מחוברים בתור <e>{email}</e>. אפשר להתחבר שוב מכל מכשיר עם הסיסמה שלכם או עם חשבון Google.",
+    "passwordSet": "מחוברים בתור <e>{email}</e>. אפשר להתחבר שוב מכל מכשיר עם קוד שנשלח לכתובת הזו.",
     "submitted": "עדכוני סטטוס לתיק זה נשלחים אל <e>{email}</e>, והעמוד הזה מציג תמיד את השלב הנוכחי. אפשר להתחבר בכל עת דרך “מעקב אחר הבקשה”.",
-    "submittedPasswordSet": "עדכוני סטטוס לתיק זה נשלחים אל <e>{email}</e>. אפשר להתחבר בכל עת עם המייל והסיסמה, או עם Google."
+    "submittedPasswordSet": "עדכוני סטטוס לתיק זה נשלחים אל <e>{email}</e>. אפשר להתחבר בכל עת עם קוד שנשלח לכתובת הזו."
   },
   "timeline": {
     "title": "איפה הבקשה שלכם עומדת",
@@ -91,7 +91,7 @@
   "submitted": {
     "kicker": "{route} · הוגשה ב-{date}",
     "route": {
-      "germany": "מסלול גרמניה · סעיף \u2066116(2)\u2069",
+      "germany": "מסלול גרמניה · סעיף ⁦116(2)⁩",
       "austria": "מסלול אוסטריה · סעיף 58c",
       "both": "מסלולי גרמניה ואוסטריה",
       "unsure": "המסלול ייקבע בהמשך"
@@ -155,7 +155,7 @@
       "documents": "מסמכים",
       "documentsValue": "{done} מתוך {total} התקבלו",
       "routeValue": {
-        "germany": "גרמניה · סעיף \u2066116(2)\u2069",
+        "germany": "גרמניה · סעיף ⁦116(2)⁩",
         "austria": "אוסטריה · סעיף 58c",
         "both": "גרמניה ואוסטריה",
         "unsure": "ייקבע בהמשך"
@@ -256,9 +256,18 @@
         "title": "עליכם",
         "intro": "הפרטים שלכם כפי שהם מופיעים בדרכון הנוכחי או בתעודת הלידה.",
         "fields": {
-          "fullName": { "label": "שם מלא רשמי", "placeholder": "כפי שמופיע בדרכון" },
-          "dob": { "label": "תאריך לידה", "placeholder": "יום / חודש / שנה" },
-          "birthPlace": { "label": "מקום לידה", "placeholder": "עיר, מדינה" },
+          "fullName": {
+            "label": "שם מלא רשמי",
+            "placeholder": "כפי שמופיע בדרכון"
+          },
+          "dob": {
+            "label": "תאריך לידה",
+            "placeholder": "יום / חודש / שנה"
+          },
+          "birthPlace": {
+            "label": "מקום לידה",
+            "placeholder": "עיר, מדינה"
+          },
           "citizenship": {
             "label": "אזרחות נוכחית",
             "placeholder": "לדוגמה: ארצות הברית",
@@ -275,10 +284,22 @@
             "placeholder": "כולל שם נעורים",
             "hint": "שמות השתנו לא פעם לאחר ההגירה"
           },
-          "anRel": { "label": "הקרבה אליכם", "placeholder": "לדוגמה: סבתא מצד אמא" },
-          "anDob": { "label": "תאריך הלידה", "placeholder": "יום / חודש / שנה" },
-          "anBirthPlace": { "label": "מקום הלידה", "placeholder": "עיר, מדינה" },
-          "anLeft": { "label": "מועד העזיבה", "placeholder": "שנה או שנה משוערת" }
+          "anRel": {
+            "label": "הקרבה אליכם",
+            "placeholder": "לדוגמה: סבתא מצד אמא"
+          },
+          "anDob": {
+            "label": "תאריך הלידה",
+            "placeholder": "יום / חודש / שנה"
+          },
+          "anBirthPlace": {
+            "label": "מקום הלידה",
+            "placeholder": "עיר, מדינה"
+          },
+          "anLeft": {
+            "label": "מועד העזיבה",
+            "placeholder": "שנה או שנה משוערת"
+          }
         }
       },
       "line": {
@@ -290,7 +311,10 @@
             "placeholder": "שם מלא",
             "hint": "אם זה ההורה שלכם, אפשר להשאיר ריק"
           },
-          "line2": { "label": "דור שני, אם יש", "placeholder": "שם מלא" },
+          "line2": {
+            "label": "דור שני, אם יש",
+            "placeholder": "שם מלא"
+          },
           "nameChanges": {
             "label": "שינויי שם בשושלת",
             "placeholder": "שמות משפחה שהוסבו, אימוץ, נישואין חוזרים",
@@ -302,8 +326,14 @@
         "title": "דרכי יצירת קשר",
         "intro": "לאן נשלח עדכונים על התיק ובקשות לרשומות.",
         "fields": {
-          "email": { "label": "מייל", "placeholder": "you@example.com" },
-          "phone": { "label": "טלפון", "placeholder": "כולל קידומת מדינה" },
+          "email": {
+            "label": "מייל",
+            "placeholder": "you@example.com"
+          },
+          "phone": {
+            "label": "טלפון",
+            "placeholder": "כולל קידומת מדינה"
+          },
           "address": {
             "label": "כתובת למשלוח דואר",
             "placeholder": "רחוב, עיר, מדינה, מיקוד",

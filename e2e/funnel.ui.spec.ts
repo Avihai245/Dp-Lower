@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Browser, type Page } from '@playwright/test';
-import { activeLocales, BASE_URL, cleanup, createAuthUser, eventually, eventsOf, FUNNEL_URL, hebrewIsOn, leadBody, leadByEmail, makeStaff, newEmail, NO_HEBREW, rest, signAppToken } from './support/funnel';
+import { activeLocales, BASE_URL, cleanup, createAuthUser, emailCodeFor, eventually, eventsOf, FUNNEL_URL, hebrewIsOn, leadBody, leadByEmail, makeStaff, newEmail, NO_HEBREW, rest, signAppToken } from './support/funnel';
 import { applyPath, enterPortal, isolatedFunnelUrl, newVisitor, onFunnel, onPortal, originOf, prefixOf, type UiLocale } from './support/funnel-ui';
 
 /**
@@ -476,40 +476,32 @@ test('the portal\'s bare address is its sign-in (or the portal), and the old fun
   await context.close();
 });
 
-test('sign-in: wrong password, forgot-password flow, Google unavailable locally, expired-link page', async ({ browser }) => {
+test('sign-in: email code step, wrong code, change email, expired-link page', async ({ browser }) => {
   const { context, page, problems } = await visitor(browser);
   await page.goto(onPortal('/sign-in'));
   await expect(heading(page)).toHaveText('Follow your case.');
-  await expect(page.getByRole('button', { name: 'Go to my application' })).toBeDisabled();
-  await page.getByLabel('Email', { exact: true }).fill('nobody@example.com');
-  await page.getByLabel('Password').fill('not-the-password');
-  await page.getByRole('button', { name: 'Go to my application' }).click();
-  await expect(page.getByText('We could not match that email and password.')).toBeVisible();
+  // no password and no Google any more: the email is the only field
+  await expect(page.getByLabel('Password')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Email me a sign-in code' })).toBeDisabled();
 
   // an address the button cannot accept says so once the field is left (the button itself stays disabled, as designed)
   await page.getByLabel('Email', { exact: true }).fill('üser@exämple.com');
-  await page.getByLabel('Password').click();
+  await page.getByLabel('Email', { exact: true }).blur();
   await expect(page.locator('#si-email-note')).toHaveText('Please enter a valid email address.');
-  await expect(page.getByRole('button', { name: 'Go to my application' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Email me a sign-in code' })).toBeDisabled();
   await page.getByLabel('Email', { exact: true }).fill('nobody@example.com');
   await expect(page.locator('#si-email-note')).toHaveCount(0);
 
-  // Google: the local auth server has the provider switched off, so the page says so instead of landing on a JSON error
-  await page.getByRole('button', { name: 'Continue with Google' }).click();
-  await expect(page.getByText('Sign in with Google is not available right now.')).toBeVisible();
-  await expect(page).toHaveURL(urlOf(BASE_URL, '/sign-in'));
-
-  await page.getByRole('button', { name: 'Forgot it?' }).click();
-  await expect(page.getByText('Enter the email you registered and we will send you a link to set a new password.')).toBeVisible();
-  // the email typed on the sign-in form carries over, as in the prototype
-  await expect(page.getByLabel('Email on your file')).toHaveValue('nobody@example.com');
-  await page.getByLabel('Email on your file').fill('');
-  await expect(page.getByRole('button', { name: 'Email me a reset link' })).toBeDisabled();
-  await page.getByLabel('Email on your file').fill('nobody@example.com');
-  await page.getByRole('button', { name: 'Email me a reset link' }).click();
-  await expect(page.getByText('We sent a reset link to nobody@example.com. It is valid for one hour.')).toBeVisible();
-  await page.getByRole('button', { name: '← Back to sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+  // an unknown address moves on to the code step all the same: the page never says whether an address is on file
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
+  await expect(page.getByText('If nobody@example.com is on file, a sign-in code is on its way. It is valid for 10 minutes.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Go to my application' })).toBeDisabled();
+  await page.getByLabel('Sign-in code').fill('000000');
+  await page.getByRole('button', { name: 'Go to my application' }).click();
+  await expect(page.getByText('That code is wrong or has expired.')).toBeVisible();
+  await page.getByRole('button', { name: 'Use a different email' }).click();
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('nobody@example.com');
 
   await page.goto(onPortal('/sign-in?error=link'));
   // Next.js adds its own role=alert route announcer, so only the page's own alerts are looked at
@@ -523,19 +515,20 @@ test('sign-in: wrong password, forgot-password flow, Google unavailable locally,
   await context.close();
 });
 
-test('sign-in with a password, to next; staff and "next" are validated', async ({ browser }) => {
+test('sign-in with an emailed code, to next; staff and "next" are validated', async ({ browser }) => {
   const owner = await visitor(browser);
   const email = newEmail('ui-signin');
   expect((await owner.context.request.post(onFunnel('/api/leads'), { data: leadBody(email) })).status()).toBe(201);
   await enterPortal(owner.context.request);
-  expect((await owner.context.request.post(onPortal('/api/auth/set-password'), { data: { password: 'correct-horse-9' } })).status()).toBe(200);
   await owner.context.close();
 
   const { context, page, problems } = await visitor(browser);
   // an unsafe next is ignored: after signing in we land on the portal, never on another site
   await page.goto(onPortal('/sign-in?next=' + encodeURIComponent('https://evil.example/steal')));
   await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill('correct-horse-9');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
+  await expect(page.getByLabel('Sign-in code')).toBeVisible();
+  await page.getByLabel('Sign-in code').fill(await emailCodeFor(email));
   await page.getByRole('button', { name: 'Go to my application' }).click();
   await expect(page).toHaveURL(urlOf(BASE_URL, '/portal'));
   expect(new URL(page.url()).origin).toBe(originOf(BASE_URL));
@@ -713,13 +706,15 @@ test('a slot taken while the page is open: a friendly message and the times that
   await context.close();
 });
 
-test('staff sign in with their password and land on /admin', async ({ browser }) => {
+test('staff sign in with an emailed code and land on /admin', async ({ browser }) => {
   const email = newEmail('ui-staff');
   await makeStaff(await createAuthUser(email, 'staff-pass-123'), email);
   const { context, page } = await visitor(browser);
   await page.goto(onPortal('/sign-in'));
   await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password').fill('staff-pass-123');
+  await page.getByRole('button', { name: 'Email me a sign-in code' }).click();
+  await expect(page.getByLabel('Sign-in code')).toBeVisible();
+  await page.getByLabel('Sign-in code').fill(await emailCodeFor(email));
   await page.getByRole('button', { name: 'Go to my application' }).click();
   await expect(page).toHaveURL(urlOf(BASE_URL, '/admin'));
   await context.close();
