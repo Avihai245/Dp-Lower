@@ -180,15 +180,17 @@ describe('the language a visitor starts in (bilingual setting)', () => {
   const page = (url: string, headers: Record<string, string> = {}) =>
     middleware(new NextRequest(`http://localhost:3001${url}`, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 Chrome/126', ...headers } }));
   const IL = { 'x-vercel-ip-country': 'IL' };
+  const HE = { 'x-vercel-ip-country': 'IL', cookie: 'dpl_lang=he' };
 
-  it('a visitor in Israel who opens "/" or "/sign-in" is taken to the Hebrew edition first, and only leaves for the apply page from there', async () => {
-    const res = (await page('/?utm_source=google&source=ad', IL)) as NextResponse;
+  it('a visitor who chose Hebrew and opens "/" or "/sign-in" is taken to the Hebrew edition first (English is the default, in Israel too), and only leaves for the apply page from there', async () => {
+    expect(location(await page('/sign-in', IL)), 'no choice, in Israel: English').not.toMatch(/^\/he/);
+    const res = (await page('/?utm_source=google&source=ad', HE)) as NextResponse;
     expect(res.status).toBe(307);
     expect(location(res)).toBe('/he?utm_source=google&source=ad');
     expect(cookieNames(res)).toEqual(expect.arrayContaining(['dpl_src', 'dpl_utm']));
-    expect(location(await page('/sign-in', IL))).toBe('/he/sign-in');
+    expect(location(await page('/sign-in', HE))).toBe('/he/sign-in');
     // a deep link goes to the Hebrew edition first, and only from there leaves for the firm's apply page
-    expect(location(await page('/?entry=eligibility&source=main-site', IL))).toBe('/he?entry=eligibility&source=main-site');
+    expect(location(await page('/?entry=eligibility&source=main-site', HE))).toBe('/he?entry=eligibility&source=main-site');
   });
 
   it('inside the portal and the auth pages the lead keeps its own language: nothing is redirected there', async () => {

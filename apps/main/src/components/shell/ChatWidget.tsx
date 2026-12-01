@@ -338,6 +338,7 @@ export function ChatWidget({ open, onToggle, onClose }: Props) {
         </div>
       )}
       <button
+        data-chat-launcher
         ref={launcherRef}
         type="button"
         onClick={onToggle}
@@ -352,7 +353,7 @@ export function ChatWidget({ open, onToggle, onClose }: Props) {
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" style={{ flex: 'none' }} aria-hidden="true">
           <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5.1A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z" />
         </svg>
-        {sent ? t('chat.launcherSent') : t('chat.launcher')}
+        <span data-chat-label>{sent ? t('chat.launcherSent') : t('chat.launcher')}</span>
       </button>
     </div>
   );

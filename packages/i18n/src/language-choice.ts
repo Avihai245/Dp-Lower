@@ -7,8 +7,8 @@ import type { Locale } from '@dpl/core';
  *
  *   1. an explicit choice wins: the language switch writes the `dpl_lang` cookie, and a link may say `?lang=en|he`
  *      (the firm's site passes the language the visitor was reading on to the campaign this way);
- *   2. otherwise a visitor in Israel (the platform's country header) is taken to the Hebrew edition;
- *   3. anyone else stays on the English page they asked for.
+ *   2. everyone else, wherever they are (Israel included), stays on the English page they asked for: English is the
+ *      default, and Hebrew is one tap away on the language switch.
  *
  * Crawlers and link previews are never redirected: they must see the page the address names. Only page navigations (GET
  * or HEAD asking for HTML) are considered, and an address that is already /he/... is never redirected away.
@@ -46,8 +46,7 @@ export function shouldGoHebrew(req: LanguageRequest): boolean {
   if (req.userAgent && BOT.test(req.userAgent)) return false;
   if (req.pathname === '/he' || req.pathname.startsWith('/he/')) return false;
   const chosen = chosenLanguage(req);
-  if (chosen) return chosen === 'he';
-  return (req.country ?? '').toUpperCase() === 'IL';
+  return chosen === 'he';
 }
 
 /** The country of a request from the headers the hosting platforms add; null when none is present. */

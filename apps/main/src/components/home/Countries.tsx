@@ -55,10 +55,11 @@ export async function Countries({ locale }: { locale: Locale }) {
             <Link key={c.slug} href={serviceHref(c.slug)} {...x(TILE, { hover: 'background: #1c2b38' })}>
               <span style={s('display: flex; align-items: center; gap: 14px')}>
                 <span aria-hidden="true" style={s(flagStyle(c.slug))} />
-                <span style={s('font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #c9a45c')}>{c.kicker}</span>
+                <span data-country-kicker style={s('font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #c9a45c')}>{c.kicker}</span>
               </span>
               <span style={s('margin-top: auto')}>
                 <span
+                  data-country-name
                   style={s("display: block; font-family: 'Newsreader', Georgia, serif; font-size: clamp(26px, 2.3vw, 34px); line-height: 1.05; letter-spacing: -0.014em")}
                 >
                   {c.short}
@@ -74,6 +75,7 @@ export async function Countries({ locale }: { locale: Locale }) {
             <span style={s('font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #c9a45c')}>{t('countries.unsure')}</span>
             <span style={s('margin-top: auto')}>
               <span
+                data-country-name
                 style={s("display: block; font-family: 'Newsreader', Georgia, serif; font-size: clamp(24px, 2vw, 30px); line-height: 1.1; letter-spacing: -0.014em")}
               >
                 {t('countries.all')}

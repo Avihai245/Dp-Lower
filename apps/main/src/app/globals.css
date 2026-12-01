@@ -73,14 +73,50 @@ html[data-a11y-motion="1"] #dpl-page *, html[data-a11y-motion="1"] #dpl-page *::
   [data-h1] { font-size: 46px !important; }
 }
 
+/* the hero video's 16:9 frame, sized by the hero's height on narrow (portrait) screens so it always covers without bars */
+@media (max-width: 960px) {
+  [data-hero-video] { width: auto !important; height: 100% !important; aspect-ratio: 16 / 9; min-width: 100%; }
+}
+
 @media (max-width: 720px) {
   [data-nav] { flex-wrap: nowrap !important; gap: 10px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
   [data-nav] img { height: 30px !important; }
   [data-navlinks], [data-cta] { display: none !important; }
   [data-cta-main] { margin-inline-start: auto !important; padding: 11px 14px !important; font-size: 13px !important; letter-spacing: 0.02em !important; }
   [data-burger] { display: flex !important; }
-  [data-chat-wrap] { inset-inline: 12px !important; bottom: 14px !important; }
+  /*
+   * The floating controls as one slim row along the bottom of a phone, instead of three large buttons stacked over the
+   * text: accessibility (a small circle at the start), the sticky call button stretched between, the chat as a circle
+   * at the end. The page gets room at its foot so nothing stays hidden under the row.
+   */
+  [data-chat-wrap] { inset-inline: 12px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; pointer-events: none; }
+  [data-chat-wrap] > * { pointer-events: auto; }
   [data-chat] { width: 100% !important; max-width: none !important; }
+  [data-chat-launcher] { width: 48px !important; height: 48px !important; padding: 0 !important; justify-content: center !important; gap: 0 !important; }
+  [data-chat-label] { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
+  [data-a11y-wrap] { inset-inline-start: 12px !important; inset-inline-end: auto !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+  [data-a11y-launcher] { width: 48px !important; height: 48px !important; }
+  [data-a11y-launcher] svg { width: 22px; height: 22px; }
+  [data-sticky-cta] {
+    inset-inline: 70px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    height: 48px !important;
+    padding: 0 14px !important;
+    justify-content: center !important;
+    font-size: 14px !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+  }
+  #dpl-page { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  /* the hero's fact column repeats what the strip right under it says: on a phone it only makes the hero longer */
+  [data-hero-facts] { display: none !important; }
+  /* five figures in two columns: the last one takes the whole row instead of leaving a hole */
+  [data-strip] > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* the countries as a compact two-column grid of flag, name and note */
+  [data-countries] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  [data-countries] > a { padding: 16px 14px !important; min-height: 0 !important; gap: 14px !important; }
+  [data-countries] [data-country-kicker] { display: none !important; }
+  [data-countries] [data-country-name] { font-size: 22px !important; }
   [data-art-row] { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
   [data-art-row] > :last-child { display: none !important; }
   [data-kv] { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
@@ -90,7 +126,6 @@ html[data-a11y-motion="1"] #dpl-page *, html[data-a11y-motion="1"] #dpl-page *::
   [data-taplist] button, [data-taplist] a { min-height: 44px; display: flex; align-items: center; }
   [data-util] a { padding: 10px 0; display: inline-block; }
   [data-strip] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  [data-countries] { grid-template-columns: minmax(0, 1fr) !important; }
   [data-two] { grid-template-columns: minmax(0, 1fr) !important; }
   [data-partners] { grid-template-columns: minmax(0, 1fr) !important; }
   [data-steps] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }

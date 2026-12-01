@@ -53,12 +53,19 @@ describe('the language a visitor starts in', () => {
     middleware(new NextRequest(`http://localhost:3000${url}`, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 Chrome/126', ...headers } }));
   const IL = { 'x-vercel-ip-country': 'IL' };
 
-  it('a visitor in Israel who opens an English address is taken to the Hebrew edition, query kept, with a temporary redirect', () => {
-    for (const [from, to] of [['/', '/he'], ['/about', '/he/about'], ['/services/german-citizenship?utm_source=x', '/he/services/german-citizenship?utm_source=x']] as const) {
+  it('English is the default: a visitor in Israel who has chosen nothing stays on the English address', () => {
+    for (const from of ['/', '/about', '/services/german-citizenship?utm_source=x']) {
       const res = page(from, IL);
+      expect(res.status, from).toBe(200);
+      expect(res.cookies.get('dpl_lang'), 'the country is not remembered as a choice').toBeUndefined();
+    }
+  });
+
+  it('a visitor who chose Hebrew before is taken to the Hebrew edition, query kept, with a temporary redirect', () => {
+    for (const [from, to] of [['/', '/he'], ['/about', '/he/about'], ['/services/german-citizenship?utm_source=x', '/he/services/german-citizenship?utm_source=x']] as const) {
+      const res = page(from, { ...IL, cookie: 'dpl_lang=he' });
       expect(res.status, from).toBe(307);
       expect(res.headers.get('location'), from).toBe(`http://localhost:3000${to}`);
-      expect(res.cookies.get('dpl_lang'), 'the country is not remembered as a choice').toBeUndefined();
     }
   });
 
@@ -114,15 +121,16 @@ describe('the landing pages under /apply are English only (the default setting)'
       expect(res.headers.get('location'), from).toBe(`http://localhost:3000${to}`);
     }
     for (const p of ['/apply', '/apply/eligibility', '/apply/booking']) expect(page(p, IL).status, p).toBe(200);
-    // the firm's own pages keep the Hebrew start
-    expect(page('/about', IL).status).toBe(307);
+    // the firm's own pages still honour a Hebrew choice
+    expect(page('/about', { cookie: 'dpl_lang=he' }).status).toBe(307);
     expect(page('/he/about', IL).status).toBe(200);
   });
 
-  it('with the bilingual setting the Hebrew edition and the Hebrew start apply to /apply as well', () => {
+  it('with the bilingual setting the Hebrew edition and the Hebrew choice apply to /apply as well', () => {
     vi.stubEnv('NEXT_PUBLIC_CAMPAIGN_LOCALES', 'en,he');
     expect(page('/he/apply').status).toBe(200);
-    const res = page('/apply', IL);
+    expect(page('/apply', IL).status).toBe(200);
+    const res = page('/apply', { cookie: 'dpl_lang=he' });
     expect(res.status).toBe(307);
     expect(res.headers.get('location')).toBe('http://localhost:3000/he/apply');
   });

@@ -104,6 +104,7 @@ export async function Hero() {
             </div>
           </div>
           <div
+            data-hero-facts
             style={s('border-left: 1px solid rgba(248,245,240,0.16); padding-left: clamp(20px, 3vw, 44px); display: flex; flex-direction: column; gap: 26px')}
           >
             {facts.map((f) => (

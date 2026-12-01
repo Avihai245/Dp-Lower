@@ -86,7 +86,7 @@ export function A11yWidget({ labels: t, open, onToggle, onClose }: Props) {
   }
 
   return (
-    <div data-float style={s('position: fixed; left: 22px; bottom: 22px; z-index: 52; display: flex; flex-direction: column; align-items: flex-start; gap: 12px')}>
+    <div data-float data-a11y-wrap style={s('position: fixed; left: 22px; bottom: 22px; z-index: 52; display: flex; flex-direction: column; align-items: flex-start; gap: 12px')}>
       {open && (
         <div
           ref={panelRef}
@@ -140,6 +140,7 @@ export function A11yWidget({ labels: t, open, onToggle, onClose }: Props) {
         </div>
       )}
       <button
+        data-a11y-launcher
         ref={launcherRef}
         type="button"
         onClick={onToggle}
