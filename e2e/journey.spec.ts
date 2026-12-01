@@ -8,7 +8,7 @@ import heFunnel from '../apps/main/messages/he/funnel.json';
 import heMore from '../apps/main/messages/he/landingMore.json';
 import { bootstrapStaff, deleteUserByEmail } from '../scripts/bootstrap-admin';
 import { FULL_APPLICATION, storedObjects, tinyPdf } from './portal.helpers';
-import { SERVICE_KEY, SUPABASE_URL, campaignIsBilingual, cleanup, eventsOf, funnelIsBilingual, leadByEmail, newEmail, rest } from './support/funnel';
+import { SERVICE_KEY, SUPABASE_URL, campaignIsBilingual, cleanup, eventsOf, funnelIsBilingual, leadByEmail, newEmail, rest, signInWithCode } from './support/funnel';
 import {
   EN,
   FIRM_URL,
@@ -158,10 +158,7 @@ for (const L of STORIES) {
     await bootstrapStaff({ email: staff, fullName: 'Journey Lawyer', password: COMPLETE_STAFF_PASSWORD, role: 'admin' });
     const lawyer = await person(browser, { locale: 'en', tz: 'Asia/Jerusalem' });
     const crm = lawyer.page;
-    await crm.goto(onPortal('/sign-in?next=%2Fadmin'));
-    await crm.getByLabel(enAuth.signIn.email, { exact: true }).fill(staff);
-    await crm.getByLabel(enAuth.signIn.password, { exact: true }).fill(COMPLETE_STAFF_PASSWORD);
-    await crm.getByRole('button', { name: enAuth.signIn.submit }).click();
+    await signInWithCode(crm, staff, onPortal('/sign-in?next=%2Fadmin'));
     await expect(crm).toHaveURL(urlIs(PORTAL_URL, '/admin'));
 
     await crm.goto(onPortal(`/admin/leads/${leadId}`));

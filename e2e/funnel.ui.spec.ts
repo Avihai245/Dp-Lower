@@ -1,4 +1,5 @@
 import { expect as baseExpect, test, type Browser, type Page } from '@playwright/test';
+import enAuth from '../apps/campaign/messages/en/auth.json';
 import { activeLocales, BASE_URL, cleanup, createAuthUser, emailCodeFor, eventually, eventsOf, FUNNEL_URL, hebrewIsOn, leadBody, leadByEmail, makeStaff, newEmail, NO_HEBREW, rest, signAppToken } from './support/funnel';
 import { applyPath, enterPortal, isolatedFunnelUrl, newVisitor, onFunnel, onPortal, originOf, prefixOf, type UiLocale } from './support/funnel-ui';
 
@@ -436,7 +437,7 @@ test('an address that already has a sign-in account is not taken over by "Go to 
   await page.getByRole('button', { name: 'Go to my portal' }).click();
   await expect(page).toHaveURL(urlOf(BASE_URL, '/sign-in'));
   expect(new URL(page.url()).searchParams.get('error')).toBe('accountExists');
-  await expect(page.locator('p[role=alert]')).toContainText('This email address already has a sign-in account.');
+  await expect(page.locator('p[role=alert]')).toContainText(enAuth.signIn.notice.accountExists);
   expect((await context.cookies(BASE_URL)).some((c) => /^sb-.*-auth-token/.test(c.name))).toBe(false);
   expect((await leadByEmail(email))?.user_id).toBeNull();
   expect(problems).toEqual([]);

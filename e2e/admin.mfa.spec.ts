@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import enAuth from '../apps/campaign/messages/en/auth.json';
-import { ANON_KEY, BASE_URL, SERVICE_KEY, SUPABASE_URL, cleanup, createAuthUser, emailCodeFor, makeStaff, newEmail, newIp } from './support/funnel';
+import { ANON_KEY, BASE_URL, SERVICE_KEY, SUPABASE_URL, cleanup, createAuthUser, makeStaff, newEmail, newIp, signInWithCode } from './support/funnel';
 import { totpCode } from './support/totp';
 
 /**
@@ -44,12 +44,7 @@ async function visitor(browser: Browser) {
 
 /** The sign-in form with an emailed code, from the first page (the portal's `site`, default BASE_URL). */
 async function signIn(page: Page, email: string, site = BASE_URL) {
-  await page.goto(`${site}/sign-in`);
-  await page.locator('#si-email').fill(email);
-  await page.getByRole('button', { name: enAuth.signIn.sendCode }).click();
-  await expect(page.locator('#si-code')).toBeVisible();
-  await page.locator('#si-code').fill(await emailCodeFor(email));
-  await page.getByRole('button', { name: enAuth.signIn.submit }).click();
+  await signInWithCode(page, email, `${site}/sign-in`);
 }
 
 const codeBox = (page: Page) => page.locator('#mfa-code');

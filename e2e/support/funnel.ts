@@ -1,7 +1,8 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { APIRequestContext, APIResponse, PlaywrightWorkerArgs } from '@playwright/test';
+import { expect, type APIRequestContext, type APIResponse, type Page, type PlaywrightWorkerArgs } from '@playwright/test';
+import enAuth from '../../apps/campaign/messages/en/auth.json';
 
 type PlaywrightRunner = PlaywrightWorkerArgs['playwright'];
 
@@ -247,6 +248,34 @@ export async function emailCodeFor(email: string): Promise<string> {
   const code = body.properties?.email_otp ?? body.email_otp;
   if (!res.ok || !code) throw new Error(`generate_link failed: ${res.status}`);
   return code;
+}
+
+/**
+ * Signs in through the real sign-in form with an emailed code (the page is already the sign-in page, or `url` is opened
+ * first; `labels` are the buttons of its language, English by default). The auth server refuses a second code for the same address within its minimum interval, so a refusal is waited
+ * out and the request sent again a few times before the test fails.
+ */
+export async function signInWithCode(
+  page: Page,
+  email: string,
+  url?: string,
+  labels: { sendCode: string; submit: string } = enAuth.signIn,
+): Promise<void> {
+  if (url) await page.goto(url);
+  await page.locator('#si-email').fill(email);
+  const codeBox = page.locator('#si-code');
+  for (let attempt = 1; ; attempt++) {
+    await page.getByRole('button', { name: labels.sendCode }).click();
+    try {
+      await expect(codeBox).toBeVisible({ timeout: 6_000 });
+      break;
+    } catch (error) {
+      if (attempt >= 4) throw error;
+      await page.waitForTimeout(2_500);
+    }
+  }
+  await codeBox.fill(await emailCodeFor(email));
+  await page.getByRole('button', { name: labels.submit }).click();
 }
 
 /** Makes an auth user a member of the firm's staff (the CRM role table). Deleted together with the user. */
