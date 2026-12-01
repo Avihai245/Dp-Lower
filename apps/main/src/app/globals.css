@@ -92,7 +92,7 @@ html[data-a11y-motion="1"] #dpl-page *, html[data-a11y-motion="1"] #dpl-page *::
   [data-chat-wrap] { inset-inline: 12px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; pointer-events: none; }
   [data-chat-wrap] > * { pointer-events: auto; }
   [data-chat] { width: 100% !important; max-width: none !important; }
-  [data-chat-launcher] { width: 48px !important; height: 48px !important; padding: 0 !important; justify-content: center !important; gap: 0 !important; }
+  [data-chat-wrap] [data-chat-launcher] { width: 48px !important; height: 48px !important; padding: 0 !important; justify-content: center !important; gap: 0 !important; }
   [data-chat-label] { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
   [data-a11y-wrap] { inset-inline-start: 12px !important; inset-inline-end: auto !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
   [data-a11y-launcher] { width: 48px !important; height: 48px !important; }
@@ -117,6 +117,12 @@ html[data-a11y-motion="1"] #dpl-page *, html[data-a11y-motion="1"] #dpl-page *::
   [data-countries] > a { padding: 16px 14px !important; min-height: 0 !important; gap: 14px !important; }
   [data-countries] [data-country-kicker] { display: none !important; }
   [data-countries] [data-country-name] { font-size: 22px !important; }
+  /* the team as two columns of smaller cards instead of 37 full-width ones */
+  [data-resp][data-team-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  [data-team-card] { padding: 10px 10px 14px !important; }
+  [data-team-initials] { font-size: 28px !important; }
+  [data-team-name] { font-size: 17px !important; margin-top: 10px !important; }
+  [data-team-role] { font-size: 12px !important; margin-top: 4px !important; }
   [data-art-row] { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
   [data-art-row] > :last-child { display: none !important; }
   [data-kv] { grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
