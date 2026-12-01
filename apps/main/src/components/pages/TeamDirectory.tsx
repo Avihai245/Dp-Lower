@@ -73,6 +73,7 @@ export function TeamDirectory({
       </p>
       <ul
         data-resp="4"
+        data-team-grid
         style={s(
           'display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2vw, 28px); list-style: none; margin: 0; padding: 0',
         )}
@@ -81,6 +82,7 @@ export function TeamDirectory({
           <li key={p.slug} style={s('display: flex')}>
             <Link
               href={`/team/${p.slug}`}
+              data-team-card
               {...x(
                 `flex: 1; min-width: 0; line-height: normal; text-align: left; background: #fff; border: 1px solid #ece6dc; padding: 20px 20px 22px; cursor: pointer; font-family: ${SANS}; display: flex; flex-direction: column; text-decoration: none; transition: border-color 180ms ease`,
                 { hover: 'border-color: #14202b' },
@@ -97,13 +99,14 @@ export function TeamDirectory({
                     alt=""
                     fill
                     priority={i < 4}
-                    sizes="(max-width: 720px) 90vw, (max-width: 1080px) 42vw, 22vw"
+                    sizes="(max-width: 720px) 46vw, (max-width: 1080px) 42vw, 22vw"
                     style={{ objectFit: 'cover', objectPosition: 'center 20%' }}
                   />
                 </span>
               ) : (
                 <span
                   aria-hidden="true"
+                  data-team-initials
                   style={s(
                     `display: grid; place-items: center; width: 100%; aspect-ratio: 1 / 1; background: #14202b; color: #c9a45c; font-family: ${SERIF}; font-size: 40px`,
                   )}
@@ -112,13 +115,14 @@ export function TeamDirectory({
                 </span>
               )}
               <span
+                data-team-name
                 style={s(
                   `font-family: ${SERIF}; font-size: 22px; line-height: 1.15; color: #14202b; margin-top: 16px`,
                 )}
               >
                 {p.name}
               </span>
-              <span style={s('font-size: 13.5px; line-height: 1.45; color: #736d64; margin-top: 6px')}>
+              <span data-team-role style={s('font-size: 13.5px; line-height: 1.45; color: #736d64; margin-top: 6px')}>
                 {p.role}
               </span>
             </Link>

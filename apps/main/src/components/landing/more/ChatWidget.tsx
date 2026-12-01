@@ -51,6 +51,7 @@ export function ChatWidget() {
           ref={launcherRef}
           type="button"
           data-chat-launcher
+          data-lm-launcher
           aria-haspopup="dialog"
           onClick={openChat}
           {...x(
