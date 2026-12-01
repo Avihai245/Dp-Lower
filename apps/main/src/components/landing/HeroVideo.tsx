@@ -1,6 +1,6 @@
 'use client';
 import { s, useMediaQuery } from '@dpl/ui';
-import { useEffect, useState } from 'react';
+import { useYoutubeBackground, withJsApi } from '@/lib/youtube-background';
 
 const VIDEO_ID = '52rCx7iQeFo';
 /** the prototype's embed, parameter for parameter: muted, looped, no controls, starts at 2:37 */
@@ -10,29 +10,28 @@ const EMBED_URL =
 
 /**
  * The muted looping YouTube background of the hero, on every screen size (muted and inline, so phones play it too),
- * mounted 1200ms after the page mounts so it never competes with the first paint, and not at all for visitors who ask for
- * reduced motion (the poster stays). The 16:9 frame is scaled to cover the hero and is kept out of the tab order.
+ * mounted once the page has loaded and the browser is idle, so it never competes with the first paint, and shown only once
+ * it is actually playing (until then, and on phones that do not autoplay, the poster stays). Not at all for visitors who
+ * ask for reduced motion. The 16:9 frame is scaled to cover the hero and is kept out of the tab order.
  */
 export function HeroVideo({ title }: { title: string }) {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const [ready, setReady] = useState(false);
+  const { mounted, playing, frameRef, onFrameLoad } = useYoutubeBackground();
 
-  useEffect(() => {
-    const timer = setTimeout(() => setReady(true), 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!ready || reducedMotion) return null;
+  if (!mounted || reducedMotion) return null;
   return (
     <div
       aria-hidden="true"
       data-hero-video
       style={s(
-        'position: absolute; top: 50%; left: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%); pointer-events: none /* noflip */',
+        'position: absolute; top: 50%; left: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%); pointer-events: none; transition: opacity 700ms ease /* noflip */',
       )}
+      data-playing={playing || undefined}
     >
       <iframe
-        src={EMBED_URL}
+        ref={frameRef}
+        onLoad={onFrameLoad}
+        src={withJsApi(EMBED_URL)}
         title={title}
         tabIndex={-1}
         loading="eager"

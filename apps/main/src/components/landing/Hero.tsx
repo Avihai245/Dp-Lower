@@ -22,6 +22,7 @@ export async function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
+      data-lp-hero
       className="dpl-dark"
       style={s(
         'position: relative; overflow: hidden; background: #14202b; color: #f8f5f0; min-height: clamp(600px, 88vh, 940px); display: flex; align-items: center',
@@ -72,6 +73,7 @@ export async function Hero() {
             {t('title')}
           </h1>
           <p
+            data-hero-lead
             style={s(
               "font-family: 'Manrope', system-ui, sans-serif; font-size: 20px; line-height: 1.65; color: rgba(248,245,240,0.82); margin: 0 0 40px; max-width: 52ch",
             )}
@@ -79,6 +81,7 @@ export async function Hero() {
             {t('lead')}
           </p>
           <p
+            data-hero-note
             style={s(
               "font-family: 'Manrope', system-ui, sans-serif; font-size: 17px; line-height: 1.6; color: #d3ae6b; margin: -20px 0 36px; max-width: 54ch",
             )}
@@ -100,7 +103,7 @@ export async function Hero() {
             >
               {t('cta')}
             </Link>
-            <span style={s('display: flex; flex-direction: column; gap: 6px')}>
+            <span data-hero-advisor style={s('display: flex; flex-direction: column; gap: 6px')}>
               <AdvisorButton
                 css="background: transparent; color: #f8f5f0; border: 1px solid rgba(248,245,240,0.42); font-family: 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; height: 64px; padding: 0 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; transition: border-color 200ms ease, background 200ms ease"
                 hover="border-color: #f8f5f0; background: rgba(248,245,240,0.1)"
@@ -108,6 +111,7 @@ export async function Hero() {
                 {t('advisor')}
               </AdvisorButton>
               <span
+                data-hero-advisor-hint
                 style={s(
                   "font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; color: rgba(248,245,240,0.6); text-align: center",
                 )}
