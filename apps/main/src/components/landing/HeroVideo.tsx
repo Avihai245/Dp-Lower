@@ -9,12 +9,11 @@ const EMBED_URL =
   '&start=157&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0';
 
 /**
- * The muted looping YouTube background of the hero. It is mounted only on wide screens (>= 961px, never on phones),
- * 1200ms after the page mounts so it never competes with the first paint, and not at all for visitors who ask for
+ * The muted looping YouTube background of the hero, on every screen size (muted and inline, so phones play it too),
+ * mounted 1200ms after the page mounts so it never competes with the first paint, and not at all for visitors who ask for
  * reduced motion (the poster stays). The 16:9 frame is scaled to cover the hero and is kept out of the tab order.
  */
 export function HeroVideo({ title }: { title: string }) {
-  const wide = useMediaQuery('(min-width: 961px)');
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [ready, setReady] = useState(false);
 
@@ -23,10 +22,11 @@ export function HeroVideo({ title }: { title: string }) {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!wide || !ready || reducedMotion) return null;
+  if (!ready || reducedMotion) return null;
   return (
     <div
       aria-hidden="true"
+      data-hero-video
       style={s(
         'position: absolute; top: 50%; left: 50%; width: 177.78vh; height: 56.25vw; min-width: 100%; min-height: 100%; transform: translate(-50%, -50%); pointer-events: none /* noflip */',
       )}

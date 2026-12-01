@@ -54,6 +54,7 @@ export function StickyCta({ chatOpen }: { chatOpen: boolean }) {
       type="button"
       onClick={go}
       data-float
+      data-sticky-cta
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       style={s(

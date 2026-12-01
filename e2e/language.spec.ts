@@ -19,19 +19,21 @@ import {
 
 /**
  * The language a visitor starts in, and the language switch, on both sites.
- *   - a visitor in Israel (the platform's country header) who opens an English address lands on the Hebrew edition;
- *     anyone else lands on English;
+ *   - English is the default for everyone, a visitor in Israel (the platform's country header) included; a visitor who
+ *     chose Hebrew before (the switch's cookie, or ?lang=he) lands on the Hebrew edition;
  *   - the switch changes the page to the other language on the same page, in both directions, and remembers the choice:
  *     an Israeli visitor who picks English keeps English, a visitor elsewhere who picks Hebrew gets Hebrew next time;
  *   - search engines are never redirected.
  * The firm's site owns two sets of pages: its own (always bilingual) and the landing page and eligibility funnel under
  * /apply (bilingual only in the NEXT_PUBLIC_CAMPAIGN_LOCALES=en,he setting; english-only.spec.ts covers the default one).
- * The portal (sign-in, portal, CRM) has no public content any more: its entry pages follow the same country rule, and its
+ * The portal (sign-in, portal, CRM) has no public content any more: its entry pages follow the same rule, and its
  * former public addresses lead to the funnel on the firm's site.
  * The country header is what Vercel sets in production; the tests send it themselves.
  */
 const expect = baseExpect.configure({ timeout: 20_000 });
 const IL = { 'x-vercel-ip-country': 'IL' };
+/** a visitor in Israel who chose Hebrew on an earlier visit (the language switch's cookie) */
+const IL_HE = { ...IL, cookie: 'dpl_lang=he' };
 const US = { 'x-vercel-ip-country': 'US' };
 const HTML = { accept: 'text/html' };
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
@@ -45,42 +47,42 @@ async function visitor(browser: Browser, headers: Record<string, string>, baseUR
 const dirOf = (page: Page) => page.locator('html').evaluate((h: HTMLElement) => ({ lang: h.lang, dir: h.dir }));
 
 test.describe('firm website', () => {
-  test('a visitor in Israel lands on Hebrew, a visitor elsewhere on English, and a crawler is left alone', async ({ playwright }) => {
+  test('English for everyone by default, Israel included; a visitor who chose Hebrew lands on Hebrew; a crawler is left alone', async ({ playwright }) => {
     const il = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: IL });
-    const res = await il.get('/services/german-citizenship?utm_source=x', { maxRedirects: 0, headers: HTML });
+    expect((await il.get('/services/german-citizenship?utm_source=x', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
+    const chose = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: IL_HE });
+    const res = await chose.get('/services/german-citizenship?utm_source=x', { maxRedirects: 0, headers: HTML });
     expect(res.status()).toBe(307);
     expect(res.headers()['location']).toContain('/he/services/german-citizenship?utm_source=x');
-    const bot = await il.get('/about', { maxRedirects: 0, headers: { ...HTML, 'user-agent': GOOGLEBOT } });
+    const bot = await chose.get('/about', { maxRedirects: 0, headers: { ...HTML, 'user-agent': GOOGLEBOT } });
     expect(bot.status()).toBe(200);
     const us = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: US });
     expect((await us.get('/about', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
     await il.dispose();
+    await chose.dispose();
     await us.dispose();
   });
 
-  test('from Israel: Hebrew by default; the switch gives English on the same page and the choice sticks; and back', async ({ browser }) => {
+  test('from Israel: English by default; the switch gives Hebrew on the same page and the choice sticks; and back', async ({ browser }) => {
     const { context, page } = await visitor(browser, IL, FIRM_URL);
     await page.goto('/services/german-citizenship');
-    await expect(page).toHaveURL(/\/he\/services\/german-citizenship$/);
-    expect(await dirOf(page)).toEqual({ lang: 'he', dir: 'rtl' });
-
-    const english = page.locator('[role=group] a[hreflang=en]').first();
-    await english.click();
     await expect(page).toHaveURL(urlIs(FIRM_URL, '/services/german-citizenship'));
     expect(await dirOf(page)).toEqual({ lang: 'en', dir: 'ltr' });
-    // the choice is remembered: the home page and another page stay English, although the visitor is in Israel
-    await page.goto('/');
-    await expect(page).toHaveURL(urlIs(FIRM_URL, '/'));
-    await page.goto('/about');
-    expect(await dirOf(page)).toEqual({ lang: 'en', dir: 'ltr' });
 
-    // and back to Hebrew with the same switch
     await page.locator('[role=group] a[hreflang=he]').first().click();
-    await expect(page).toHaveURL(/\/he\/about$/);
+    await expect(page).toHaveURL(/\/he\/services\/german-citizenship$/);
     expect(await dirOf(page)).toEqual({ lang: 'he', dir: 'rtl' });
-    // a visitor who chose Hebrew explicitly gets Hebrew on the English home address
+    // the choice is remembered: the English home address now opens the Hebrew edition
     await page.goto('/');
     await expect(page).toHaveURL(/\/he$/);
+
+    // and back to English with the same switch, remembered as well
+    await page.goto('/he/about');
+    await page.locator('[role=group] a[hreflang=en]').first().click();
+    await expect(page).toHaveURL(urlIs(FIRM_URL, '/about'));
+    expect(await dirOf(page)).toEqual({ lang: 'en', dir: 'ltr' });
+    await page.goto('/');
+    await expect(page).toHaveURL(urlIs(FIRM_URL, '/'));
     await context.close();
   });
 
@@ -160,16 +162,19 @@ test.describe('landing page and funnel under /apply on the firm site (bilingual 
     test.skip(!(await funnelIsBilingual()), 'the funnel is English only (default setting): see english-only.spec.ts');
   });
 
-  test('an entry page: Hebrew from Israel, English elsewhere, crawlers left alone, an explicit language wins and is remembered', async ({ playwright }) => {
+  test('an entry page: English by default (Israel included), Hebrew for a visitor who chose it, crawlers left alone, an explicit language wins and is remembered', async ({ playwright }) => {
     const il = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: IL });
+    const chose = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: IL_HE });
     for (const [path, to] of [['/apply', '/he/apply'], ['/apply/eligibility?source=ad', '/he/apply/eligibility?source=ad'], ['/apply/privacy', '/he/apply/privacy']] as const) {
-      const res = await il.get(path, { maxRedirects: 0, headers: HTML });
+      expect((await il.get(path, { maxRedirects: 0, headers: HTML })).status(), path).toBe(200);
+      const res = await chose.get(path, { maxRedirects: 0, headers: HTML });
       expect(res.status(), path).toBe(307);
       expect(res.headers()['location'], path).toContain(to);
     }
     // a Hebrew address is never redirected away, and a crawler sees the page the address names
     expect((await il.get('/he/apply', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
-    expect((await il.get('/apply', { maxRedirects: 0, headers: { ...HTML, 'user-agent': GOOGLEBOT } })).status()).toBe(200);
+    expect((await chose.get('/apply', { maxRedirects: 0, headers: { ...HTML, 'user-agent': GOOGLEBOT } })).status()).toBe(200);
+    await chose.dispose();
     const us = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: US });
     expect((await us.get('/apply', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
     // ?lang=he from abroad is a choice too
@@ -192,16 +197,16 @@ test.describe('landing page and funnel under /apply on the firm site (bilingual 
   test('the switch on the landing page: English <-> Hebrew in both directions, from either default, and it is remembered', async ({ browser }) => {
     const israeli = await visitor(browser, IL, FIRM_URL);
     await israeli.page.goto('/apply');
-    await expect(israeli.page).toHaveURL(/\/he\/apply$/);
-    expect(await dirOf(israeli.page)).toEqual({ lang: 'he', dir: 'rtl' });
-    await israeli.page.locator('[data-lang-switch]').click();
     await expect(israeli.page).toHaveURL(urlIs(FIRM_URL, '/apply'));
     expect(await dirOf(israeli.page)).toEqual({ lang: 'en', dir: 'ltr' });
-    // an Israeli visitor who picked English keeps it
-    await israeli.page.goto('/apply');
-    await expect(israeli.page).toHaveURL(urlIs(FIRM_URL, '/apply'));
     await israeli.page.locator('[data-lang-switch]').click();
     await expect(israeli.page).toHaveURL(/\/he\/apply$/);
+    expect(await dirOf(israeli.page)).toEqual({ lang: 'he', dir: 'rtl' });
+    // an Israeli visitor who picked Hebrew keeps it
+    await israeli.page.goto('/apply');
+    await expect(israeli.page).toHaveURL(/\/he\/apply$/);
+    await israeli.page.locator('[data-lang-switch]').click();
+    await expect(israeli.page).toHaveURL(urlIs(FIRM_URL, '/apply'));
     await israeli.context.close();
 
     const abroad = await visitor(browser, US, FIRM_URL);
@@ -215,12 +220,14 @@ test.describe('landing page and funnel under /apply on the firm site (bilingual 
     await abroad.context.close();
   });
 
-  test('a visitor from Israel goes through the funnel in Hebrew and the lead is a Hebrew one', async ({ browser }) => {
+  test('a visitor from Israel who picks Hebrew goes through the funnel in Hebrew and the lead is a Hebrew one', async ({ browser }) => {
     test.setTimeout(120_000);
     const email = newEmail('lang-il');
     const v = await person(browser, { locale: 'he', tz: 'Asia/Jerusalem', headers: IL });
     const page = v.page;
     await page.goto(onFirm('/apply'));
+    await expect(page).toHaveURL(urlIs(FIRM_URL, '/apply'));
+    await page.locator('[data-lang-switch]').click();
     await expect(page).toHaveURL(urlIs(FIRM_URL, '/he/apply'));
     expect(await dirOf(page)).toEqual({ lang: 'he', dir: 'rtl' });
     await page.locator(`a[href$="${applyPath(HE, '/eligibility')}"]`).first().click();
@@ -233,14 +240,12 @@ test.describe('landing page and funnel under /apply on the firm site (bilingual 
     await v.ctx.close();
   });
 
-  test('a visitor from Israel who picks English on the landing page keeps English through the funnel, also after a reload', async ({ browser }) => {
+  test('a visitor from Israel stays on English through the funnel, also after a reload', async ({ browser }) => {
     test.setTimeout(120_000);
     const email = newEmail('lang-il-en');
     const v = await person(browser, { locale: 'en', tz: 'Asia/Jerusalem', headers: IL });
     const page = v.page;
     await page.goto(onFirm('/apply'));
-    await expect(page).toHaveURL(urlIs(FIRM_URL, '/he/apply'));
-    await page.locator('[data-lang-switch]').click();
     await expect(page).toHaveURL(urlIs(FIRM_URL, '/apply'));
     await page.locator(`a[href$="${applyPath(EN, '/eligibility')}"]`).first().click();
     await expect(page).toHaveURL(urlIs(FIRM_URL, applyPath(EN, '/eligibility')));
@@ -261,21 +266,27 @@ test.describe('portal (bilingual setting)', () => {
     test.skip(!(await campaignIsBilingual()), 'the portal is English only (default setting): see english-only.spec.ts');
   });
 
-  test('the entry pages: Hebrew from Israel, English elsewhere; the portal pages themselves are not redirected by country', async ({ playwright }) => {
+  test('the entry pages: English by default (Israel included), Hebrew for a visitor who chose it; the portal pages themselves are not redirected', async ({ playwright }) => {
     const il = await playwright.request.newContext({ baseURL: PORTAL_URL, extraHTTPHeaders: IL });
+    const chose = await playwright.request.newContext({ baseURL: PORTAL_URL, extraHTTPHeaders: IL_HE });
     for (const [path, to] of [['/sign-in', '/he/sign-in'], ['/sign-in?next=%2Fportal', '/he/sign-in?next=%2Fportal'], ['/', '/he']] as const) {
-      const res = await il.get(path, { maxRedirects: 0, headers: HTML });
+      const res = await chose.get(path, { maxRedirects: 0, headers: HTML });
       expect(res.status(), path).toBe(307);
       expect(res.headers()['location'], path).toContain(to);
     }
-    // the bare address of the portal is its sign-in: the Hebrew one from Israel
+    expect((await il.get('/sign-in', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
+    // the bare address of the portal is its sign-in: the English one from Israel, the Hebrew one for a visitor who chose it
     const chain = await followRedirects(il, onPortal('/'));
-    expect(pathAndQuery(chain.at(-1)!.url)).toBe('/he/sign-in');
+    expect(pathAndQuery(chain.at(-1)!.url)).toBe('/sign-in');
     expect(chain.at(-1)!.status).toBe(200);
-    // a link that names the language wins over the country
-    expect((await il.get('/sign-in?lang=en', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
+    const chainHe = await followRedirects(chose, onPortal('/'));
+    expect(pathAndQuery(chainHe.at(-1)!.url)).toBe('/he/sign-in');
+    expect(chainHe.at(-1)!.status).toBe(200);
+    // a link that names the language wins over an earlier choice
+    expect((await chose.get('/sign-in?lang=en', { maxRedirects: 0, headers: HTML })).status()).toBe(200);
     // a crawler sees what the address names
-    expect((await il.get('/sign-in', { maxRedirects: 0, headers: { ...HTML, 'user-agent': GOOGLEBOT } })).status()).toBe(200);
+    expect((await chose.get('/sign-in', { maxRedirects: 0, headers: { ...HTML, 'user-agent': GOOGLEBOT } })).status()).toBe(200);
+    await chose.dispose();
     // pages inside the portal keep the language of the address: a signed-out visitor is asked to sign in, in English
     const portal = await il.get('/portal', { maxRedirects: 0, headers: HTML });
     expect(portal.status()).toBe(307);
@@ -290,10 +301,12 @@ test.describe('portal (bilingual setting)', () => {
     await us.dispose();
   });
 
-  test('the sign-in page in Hebrew is right-to-left and does not bounce an Israeli visitor away from the English one they asked for', async ({ browser }) => {
+  test('the sign-in page: English for an Israeli visitor by default, the Hebrew one is right-to-left, and an explicit English is kept', async ({ browser }) => {
     const il = await visitor(browser, IL, PORTAL_URL);
     await il.page.goto('/sign-in');
-    await expect(il.page).toHaveURL(urlIs(PORTAL_URL, '/he/sign-in'));
+    await expect(il.page).toHaveURL(urlIs(PORTAL_URL, '/sign-in'));
+    expect(await dirOf(il.page)).toEqual({ lang: 'en', dir: 'ltr' });
+    await il.page.goto('/he/sign-in');
     expect(await dirOf(il.page)).toEqual({ lang: 'he', dir: 'rtl' });
     // the explicit choice of English (a link with ?lang=en) is kept, and remembered for the next visit
     await il.page.goto('/sign-in?lang=en');
@@ -336,9 +349,13 @@ test.describe('the portal\'s former public addresses', () => {
     await api.dispose();
   });
 
-  test('an old English ad link ends in the Hebrew funnel for a visitor in Israel and in the English one elsewhere (bilingual setting)', async ({ playwright }) => {
+  test('an old English ad link ends in the Hebrew funnel for a visitor who chose Hebrew and in the English one otherwise, Israel included (bilingual setting)', async ({ playwright }) => {
     test.skip(!(await funnelIsBilingual()), 'the funnel is English only (default setting): see english-only.spec.ts');
-    const il = await playwright.request.newContext({ extraHTTPHeaders: IL });
+    const plain = await playwright.request.newContext({ extraHTTPHeaders: IL });
+    const chainPlain = await followRedirects(plain, onPortal('/eligibility?source=ad'));
+    expect(pathAndQuery(chainPlain.at(-1)!.url)).toBe('/apply/eligibility?source=ad');
+    await plain.dispose();
+    const il = await playwright.request.newContext({ extraHTTPHeaders: IL_HE });
     const chainIl = await followRedirects(il, onPortal('/eligibility?source=ad'));
     const lastIl = chainIl.at(-1)!;
     expect(lastIl.status).toBe(200);

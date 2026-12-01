@@ -62,7 +62,8 @@ jobs:
 
   e2e:
     name: end-to-end (Playwright, production builds)
-    runs-on: ubuntu-latest
+    # pinned: ubuntu-latest is now 26.04, on which Playwright 1.56 cannot install its browsers
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

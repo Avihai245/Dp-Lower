@@ -161,8 +161,8 @@ test.describe('landing page and funnel on the firm\'s site', () => {
     await api.dispose();
   });
 
-  test('the firm\'s own pages stay bilingual (Hebrew start from Israel), and their links lead to English pages: the funnel and the portal', async ({ playwright }) => {
-    const il = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: IL });
+  test('the firm\'s own pages stay bilingual (Hebrew for a visitor who chose it), and their links lead to English pages: the funnel and the portal', async ({ playwright }) => {
+    const il = await playwright.request.newContext({ baseURL: FIRM_URL, extraHTTPHeaders: { ...IL, cookie: 'dpl_lang=he' } });
     const about = await il.get('/about', { maxRedirects: 0, headers: HTML });
     expect(about.status()).toBe(307);
     expect(about.headers()['location']).toContain('/he/about');

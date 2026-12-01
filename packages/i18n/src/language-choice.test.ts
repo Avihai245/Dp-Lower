@@ -13,10 +13,8 @@ const base: LanguageRequest = {
 const req = (o: Partial<LanguageRequest>): LanguageRequest => ({ ...base, ...o });
 
 describe('shouldGoHebrew', () => {
-  it('sends a visitor in Israel who has chosen nothing to the Hebrew edition; everyone else stays on English', () => {
-    expect(shouldGoHebrew(req({ country: 'IL' }))).toBe(true);
-    expect(shouldGoHebrew(req({ country: 'il' }))).toBe(true);
-    for (const country of ['US', 'DE', 'AT', 'GB', null]) expect(shouldGoHebrew(req({ country })), String(country)).toBe(false);
+  it('English is the default everywhere: a visitor who has chosen nothing stays on English, in Israel too', () => {
+    for (const country of ['IL', 'il', 'US', 'DE', 'AT', 'GB', null]) expect(shouldGoHebrew(req({ country })), String(country)).toBe(false);
   });
 
   it('an explicit choice wins over the country, in both directions: the switch cookie and ?lang=', () => {
@@ -27,27 +25,27 @@ describe('shouldGoHebrew', () => {
     // the query parameter is the newer statement: it beats an older cookie
     expect(shouldGoHebrew(req({ cookie: 'he', langParam: 'en' }))).toBe(false);
     // junk values are not a choice
-    expect(shouldGoHebrew(req({ country: 'IL', cookie: 'fr', langParam: 'xx' }))).toBe(true);
+    expect(shouldGoHebrew(req({ country: 'IL', cookie: 'fr', langParam: 'xx' }))).toBe(false);
   });
 
   it('never redirects crawlers, link previews or tools, so a search engine always gets the page the address names', () => {
     for (const userAgent of ['Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'Bingbot/2.0', 'facebookexternalhit/1.1', 'WhatsApp/2.23', 'Slackbot-LinkExpanding 1.0', 'curl/8.4', 'Chrome-Lighthouse', 'HeadlessChrome/126']) {
-      expect(shouldGoHebrew(req({ country: 'IL', userAgent })), userAgent).toBe(false);
+      expect(shouldGoHebrew(req({ cookie: 'he', userAgent })), userAgent).toBe(false);
     }
   });
 
   it('only page navigations are considered', () => {
-    expect(shouldGoHebrew(req({ country: 'IL', method: 'POST' }))).toBe(false);
-    expect(shouldGoHebrew(req({ country: 'IL', accept: 'application/json' }))).toBe(false);
-    expect(shouldGoHebrew(req({ country: 'IL', accept: null }))).toBe(false);
-    expect(shouldGoHebrew(req({ country: 'IL', method: 'HEAD' }))).toBe(true);
+    expect(shouldGoHebrew(req({ cookie: 'he', method: 'POST' }))).toBe(false);
+    expect(shouldGoHebrew(req({ cookie: 'he', accept: 'application/json' }))).toBe(false);
+    expect(shouldGoHebrew(req({ cookie: 'he', accept: null }))).toBe(false);
+    expect(shouldGoHebrew(req({ cookie: 'he', method: 'HEAD' }))).toBe(true);
   });
 
   it('an address that is already Hebrew is never redirected', () => {
-    expect(shouldGoHebrew(req({ country: 'IL', pathname: '/he' }))).toBe(false);
-    expect(shouldGoHebrew(req({ country: 'IL', pathname: '/he/about' }))).toBe(false);
+    expect(shouldGoHebrew(req({ cookie: 'he', pathname: '/he' }))).toBe(false);
+    expect(shouldGoHebrew(req({ cookie: 'he', pathname: '/he/about' }))).toBe(false);
     // a page that merely starts with "he"
-    expect(shouldGoHebrew(req({ country: 'IL', pathname: '/help' }))).toBe(true);
+    expect(shouldGoHebrew(req({ cookie: 'he', pathname: '/help' }))).toBe(true);
   });
 });
 

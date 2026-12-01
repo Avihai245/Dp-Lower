@@ -7,7 +7,7 @@ import enFunnel from '../apps/main/messages/en/funnel.json';
 import heFunnel from '../apps/main/messages/he/funnel.json';
 import { bootstrapStaff, deleteUserByEmail } from '../scripts/bootstrap-admin';
 import { FULL_APPLICATION, storedObjects, tinyPdf } from './portal.helpers';
-import { SERVICE_KEY, SUPABASE_URL, campaignIsBilingual, cleanup, eventsOf, funnelIsBilingual, leadByEmail, newEmail, rest, type EventRecord } from './support/funnel';
+import { SERVICE_KEY, SUPABASE_URL, campaignIsBilingual, cleanup, eventsOf, funnelIsBilingual, leadByEmail, newEmail, rest, signInWithCode, type EventRecord } from './support/funnel';
 import {
   EN,
   FIRM_URL,
@@ -181,10 +181,7 @@ for (const L of STORIES) {
     await bootstrapStaff({ email: staff, fullName: 'Full Journey Lawyer', password: PASSWORD, role: 'admin' });
     const lawyer = await person(browser, { locale: 'en', tz: 'Asia/Jerusalem' });
     const crm = lawyer.page;
-    await crm.goto(onPortal('/sign-in?next=%2Fadmin'));
-    await crm.getByLabel(enAuth.signIn.email, { exact: true }).fill(staff);
-    await crm.getByLabel(enAuth.signIn.password, { exact: true }).fill(PASSWORD);
-    await crm.getByRole('button', { name: enAuth.signIn.submit }).click();
+    await signInWithCode(crm, staff, onPortal('/sign-in?next=%2Fadmin'));
     await expect(crm).toHaveURL(urlIs(PORTAL_URL, '/admin'));
 
     await crm.goto(onPortal(`/admin?q=${encodeURIComponent(email)}`));
@@ -225,22 +222,20 @@ for (const L of STORIES) {
     await page.goto(onPortal(`${L.prefix}/portal/documents`));
     await expect(page.locator('[data-doc-row]', { hasText: L.portal.documents.slots.marriage_certificates.title })).toContainText(L.portal.documents.tags.requested);
 
-    // ---- 8b. steps 07 and 13: she sets a password and follows the case from a fresh browser --------------------------
+    // ---- 8b. steps 07 and 13: she follows the case from a fresh browser, signing in with an emailed code --------------------------
     const pw = await page.request.post(onPortal('/api/auth/set-password'), { headers: { origin }, data: { password: 'Applicant-pass-1' } });
     expect(pw.status()).toBe(200);
     const returning = await person(browser, L);
     // she types the portal's own address: with no session that is its sign-in page (the portal has no landing page any more)
     await returning.page.goto(onPortal(L.prefix || '/'));
     await expect(returning.page).toHaveURL(urlIs(PORTAL_URL, `${L.prefix}/sign-in`));
-    await returning.page.getByLabel(L.auth.signIn.email, { exact: true }).fill(email);
-    await returning.page.getByLabel(L.auth.signIn.password, { exact: true }).fill('Applicant-pass-1');
-    await returning.page.getByRole('button', { name: L.auth.signIn.submit }).click();
+    await signInWithCode(returning.page, email, undefined, L.auth.signIn);
     await expect(returning.page).toHaveURL(urlIs(PORTAL_URL, `${L.prefix}/portal`));
     await expect(returning.page.getByRole('heading', { level: 1 })).toHaveText(L.portal.status.info_required);
     // signed in, the same bare address is the portal itself
     await returning.page.goto(onPortal(L.prefix || '/'));
     await expect(returning.page).toHaveURL(urlIs(PORTAL_URL, `${L.prefix}/portal`));
-    // one person, one file: signing in with the password did not create a second lead
+    // one person, one file: signing in again did not create a second lead
     expect(await rest('leads', `email=eq.${encodeURIComponent(email)}&select=id`)).toHaveLength(1);
     await returning.ctx.close();
 
